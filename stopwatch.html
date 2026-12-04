@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stopwatch | The Little Café</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #e9ddcb;
+  font-family: Georgia, serif;
+  color: #4b3024;
+}
+
+.cafe {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px 24px;
+  border-radius: 24px;
+  background: #fffaf1;
+  text-align: center;
+  box-shadow: 0 12px 35px #795b4530;
+}
+
+.coffee {
+  font-size: 50px;
+}
+
+h1 {
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.subtitle {
+  color: #987b66;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+nav a {
+  text-decoration: none;
+  padding: 10px 15px;
+  border-radius: 20px;
+  background: #e9ddcb;
+  color: #684b39;
+  font-size: 13px;
+}
+
+nav a.active {
+  background: #684b39;
+  color: white;
+}
+
+.display {
+  font-size: clamp(43px, 12vw, 62px);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  margin: 28px 0 12px;
+}
+
+.status {
+  color: #987b66;
+  font-style: italic;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+button {
+  border: none;
+  border-radius: 20px;
+  padding: 12px 20px;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  cursor: pointer;
+  background: #684b39;
+  color: white;
+}
+
+button.secondary {
+  background: #e9ddcb;
+  color: #4b3024;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.laps {
+  margin-top: 30px;
+  border-top: 1px solid #e9ddcb;
+  padding-top: 18px;
+  text-align: left;
+}
+
+.laps h3 {
+  text-align: center;
+  font-size: 17px;
+  margin-bottom: 15px;
+}
+
+.lap-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 5px;
+  border-bottom: 1px solid #eee3d5;
+  font-size: 14px;
+}
+
+.empty {
+  text-align: center;
+  color: #ad9580;
+  font-size: 13px;
+}
+
+.footer {
+  margin-top: 28px;
+  color: #ad9580;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="cafe">
+
+  <div class="coffee">⏱️</div>
+  <h1>The Little Café</h1>
+  <div class="subtitle">Every little second counts ♡</div>
+
+  <nav>
+    <a href="index.html">Focus Timer ☕</a>
+    <a href="stopwatch.html" class="active">Stopwatch ⏱️</a>
+  </nav>
+
+  <div class="display" id="display">00:00.00</div>
+
+  <div class="status" id="status">
+    Ready when you are.
+  </div>
+
+  <div class="controls">
+    <button onclick="startWatch()">Start</button>
+    <button class="secondary" onclick="pauseWatch()">Pause</button>
+    <button class="secondary" onclick="recordLap()">Lap</button>
+    <button class="secondary" onclick="resetWatch()">Reset</button>
+  </div>
+
+  <div class="laps">
+    <h3>☕ Your Laps</h3>
+    <div id="lapList">
+      <div class="empty">Your laps will appear here ♡</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Made with coffee and a little bit of code ♡
+  </div>
+
+</div>
+
+<script>
+let startTime = 0;
+let elapsed = 0;
+let running = false;
+let animationFrame = null;
+let laps = [];
+
+function formatTime(milliseconds) {
+  let totalCentiseconds = Math.floor(milliseconds / 10);
+
+  let minutes = Math.floor(totalCentiseconds / 6000);
+  let seconds = Math.floor(totalCentiseconds / 100) % 60;
+  let centiseconds = totalCentiseconds % 100;
+
+  return (
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0") + "." +
+    String(centiseconds).padStart(2, "0")
+  );
+}
+
+function updateDisplay() {
+  let current = elapsed;
+
+  if (running) {
+    current = elapsed + (performance.now() - startTime);
+  }
+
+  document.getElementById("display").textContent =
+    formatTime(current);
+
+  if (running) {
+    animationFrame = requestAnimationFrame(updateDisplay);
+  }
+}
+
+function startWatch() {
+  if (running) return;
+
+  running = true;
+  startTime = performance.now();
+
+  document.getElementById("status").textContent =
+    "Time is ticking... ♡";
+
+  updateDisplay();
+}
+
+function pauseWatch() {
+  if (!running) return;
+
+  elapsed += performance.now() - startTime;
+  running = false;
+
+  cancelAnimationFrame(animationFrame);
+  updateDisplay();
+
+  document.getElementById("status").textContent =
+    "Taking a little pause ☕";
+}
+
+function recordLap() {
+  let current = elapsed;
+
+  if (running) {
+    current += performance.now() - startTime;
+  }
+
+  if (current === 0) {
+    document.getElementById("status").textContent =
+      "Start the stopwatch before recording a lap!";
+    return;
+  }
+
+  laps.unshift(current);
+  renderLaps();
+}
+
+function renderLaps() {
+  let lapList = document.getElementById("lapList");
+  lapList.innerHTML = "";
+
+  laps.forEach((lap, index) => {
+    let row = document.createElement("div");
+    row.className = "lap-row";
+
+    let label = document.createElement("span");
+    label.textContent = "Lap " + (laps.length - index);
+
+    let time = document.createElement("span");
+    time.textContent = formatTime(lap);
+
+    row.appendChild(label);
+    row.appendChild(time);
+    lapList.appendChild(row);
+  });
+}
+
+function resetWatch() {
+  running = false;
+  cancelAnimationFrame(animationFrame);
+
+  elapsed = 0;
+  laps = [];
+
+  document.getElementById("display").textContent = "00:00.00";
+  document.getElementById("status").textContent =
+    "Ready when you are.";
+
+  document.getElementById("lapList").innerHTML =
+    '<div class="empty">Your laps will appear here ♡</div>';
+}
+</script>
+
+</body>
+</html>
