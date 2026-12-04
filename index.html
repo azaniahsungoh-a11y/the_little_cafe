@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Little Café ☕</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: #e9ddcb;
+  font-family: Georgia, serif;
+  color: #4b3024;
+}
+
+.cafe {
+  width: 100%;
+  max-width: 420px;
+  background: #fffaf1;
+  padding: 32px 24px;
+  border-radius: 24px;
+  text-align: center;
+  box-shadow: 0 12px 35px #795b4530;
+}
+
+.coffee {
+  font-size: 55px;
+  margin-bottom: 8px;
+}
+
+h1 {
+  font-size: 32px;
+  margin: 5px 0;
+}
+
+.subtitle {
+  color: #987b66;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.tabs button {
+  flex: 1;
+  border: 1px solid #d8c4ad;
+  background: transparent;
+  color: #684b39;
+  padding: 11px 5px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tabs button.active {
+  background: #684b39;
+  color: white;
+}
+
+.timer {
+  font-size: 65px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin: 20px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  color: #987b66;
+  margin-bottom: 25px;
+  font-style: italic;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.controls button {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 20px;
+  background: #684b39;
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.controls button.secondary {
+  background: #e9ddcb;
+  color: #4b3024;
+}
+
+.custom {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #e9ddcb;
+}
+
+.custom p {
+  font-size: 14px;
+  color: #987b66;
+}
+
+.custom input {
+  width: 85px;
+  padding: 10px;
+  border: 1px solid #d8c4ad;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 16px;
+  background: white;
+  color: #4b3024;
+}
+
+.custom button {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 12px;
+  background: #b58b68;
+  color: white;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.footer {
+  margin-top: 25px;
+  font-size: 12px;
+  color: #ad9580;
+}
+</style>
+</head>
+
+<body>
+
+<div class="cafe">
+  <div class="coffee">☕</div>
+  <h1>The Little Café</h1>
+  <div class="subtitle">A little focus, a little coffee, a lot of progress.</div>
+
+  <div class="tabs">
+    <button id="focusTab" class="active" onclick="chooseMode('focus')">
+      Focus
+    </button>
+    <button id="breakTab" onclick="chooseMode('break')">
+      Coffee Break
+    </button>
+  </div>
+
+  <div class="timer" id="timer">60:00</div>
+  <div class="status" id="status">Your table is ready. Let's begin.</div>
+
+  <div class="controls">
+    <button onclick="startTimer()">Start</button>
+    <button class="secondary" onclick="pauseTimer()">Pause</button>
+    <button class="secondary" onclick="resetTimer()">Reset</button>
+  </div>
+
+  <div class="custom">
+    <p>Want a different session length?</p>
+    <input type="number" id="customMinutes" min="1" max="999" placeholder="Minutes">
+    <button onclick="setCustomTime()">Set time</button>
+  </div>
+
+  <div class="footer">
+    Made with coffee and a little bit of code ♡
+  </div>
+</div>
+
+<script>
+let mode = "focus";
+let duration = 60 * 60;
+let remaining = duration;
+let interval = null;
+
+const timerDisplay = document.getElementById("timer");
+const statusDisplay = document.getElementById("status");
+
+function updateDisplay() {
+  let minutes = Math.floor(remaining / 60);
+  let seconds = remaining % 60;
+
+  timerDisplay.textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+}
+
+function chooseMode(selectedMode) {
+  pauseTimer();
+  mode = selectedMode;
+
+  duration = mode === "focus" ? 60 * 60 : 10 * 60;
+  remaining = duration;
+
+  document.getElementById("focusTab").classList.toggle(
+    "active", mode === "focus"
+  );
+  document.getElementById("breakTab").classList.toggle(
+    "active", mode === "break"
+  );
+
+  statusDisplay.textContent =
+    mode === "focus"
+      ? "Your table is ready. Let's begin."
+      : "Time for a little coffee break ♡";
+
+  updateDisplay();
+}
+
+function startTimer() {
+  if (interval !== null) return;
+
+  if (remaining <= 0) {
+    remaining = duration;
+  }
+
+  statusDisplay.textContent =
+    mode === "focus" ? "Enjoy your focus session..." : "Enjoy your break...";
+
+  interval = setInterval(() => {
+    remaining--;
+    updateDisplay();
+
+    if (remaining <= 0) {
+      pauseTimer();
+      statusDisplay.textContent =
+        mode === "focus"
+          ? "Beautiful work! Time for coffee ☕"
+          : "Break's over! Ready to focus?";
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(interval);
+  interval = null;
+}
+
+function resetTimer() {
+  pauseTimer();
+  remaining = duration;
+  statusDisplay.textContent = "Timer reset. Whenever you're ready ♡";
+  updateDisplay();
+}
+
+function setCustomTime() {
+  const minutes = Number(
+    document.getElementById("customMinutes").value
+  );
+
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 999) {
+    statusDisplay.textContent = "Please enter a number from 1 to 999.";
+    return;
+  }
+
+  pauseTimer();
+  duration = minutes * 60;
+  remaining = duration;
+  statusDisplay.textContent = "Your custom session is ready ♡";
+  updateDisplay();
+}
+
+updateDisplay();
+</script>
+
+</body>
+</html>
